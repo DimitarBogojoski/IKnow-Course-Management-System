@@ -46,6 +46,11 @@ else
             <td>@Model.student.Address</td>
             <td>@Model.student.IndexNumber</td>
             <td>@Model.student.User.Email</td>
+            <td>
+                <a asp-action="EditStudentForm" class="btn btn-primary">
+                    Edit My Information
+                </a>
+            </td>
             </tr>
     </tbody>
 </table>

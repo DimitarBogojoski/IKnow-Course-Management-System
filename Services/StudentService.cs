@@ -28,6 +28,19 @@ public class StudentService : IStudentService
         return true;
     }
 
+    public async Task<Student?> AddorUpdateStudentInfo(int studentId, DateOnly dateOfBirth, string address, string email)
+    {
+        Student s= await GetStudentByIdAsync(studentId) ?? throw new InvalidOperationException("Student not found");
+        s.Address = address;
+        s.DateOfBirth = dateOfBirth;
+        
+        var existingEmail = _db.Users.FirstOrDefault(u => u.UserId == studentId)?.Email ?? throw new InvalidOperationException("User not found");
+        if (existingEmail != email) { s.User.Email = email; }
+        
+        await _db.SaveChangesAsync();
+        return s;
+    }
+
     public Task<Student?> GetStudentByIdAsync(int studentId)
     {
         return _db.Students.Include(s => s.User).FirstOrDefaultAsync(s => s.UserId == studentId);
