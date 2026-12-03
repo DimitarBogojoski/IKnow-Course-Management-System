@@ -20,12 +20,15 @@ public partial class Course
 
     public int AdminId { get; set; }
 
+    [StringLength(20)]
+    public string? Grade { get; set; }
+
     [ForeignKey("AdminId")]
     [InverseProperty("Courses")]
     public virtual Admin Admin { get; set; } = null!;
 
     [InverseProperty("Course")]
-    public virtual ICollection<Enrolment> Enrolments { get; set; } = new List<Enrolment>();
+    public virtual ICollection<Enrollment> Enrollments { get; set; } = new List<Enrollment>();
 
     [ForeignKey("TeacherId")]
     [InverseProperty("Courses")]

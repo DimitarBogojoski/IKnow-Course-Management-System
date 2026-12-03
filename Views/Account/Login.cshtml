@@ -13,5 +13,26 @@
         <input asp-for="Password" />
         <span asp-validation-for="Password"></span>
     </div>
+    <h5 id="copyText1" onclick="copyText1()">Admin123!</h5>
+    <h5 id="copyText2" onclick="copyText2()">Student123!</h5>
     <button type="submit">Login</button>
+    <button type="button" onclick="window.location.href='/Account/Register'">Register</button>
 </form>
+<script>
+    function copyText1() {
+    const text = document.getElementById("copyText1").innerText;
+    navigator.clipboard.writeText(text)
+   }
+    function copyText2() {
+        const text = document.getElementById("copyText2").innerText;
+        navigator.clipboard.writeText(text)
+    }
+</script>
+<style>
+    #copyText1{
+        cursor:pointer
+    }
+    #copyText2 {
+        cursor: pointer
+    }
+</style>

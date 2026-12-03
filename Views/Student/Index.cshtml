@@ -1,0 +1,80 @@
+@model Iknow_Project.ViewModels.StudentDashboardViewModel
+
+@{
+    ViewData["Title"] = "My courses";
+}
+
+@if (TempData["Message"] != null)
+{
+    <p>@TempData["Message"]</p>
+}
+<h2>Welcome @Model.student.FullName!</h2>
+<h2>My courses</h2>
+
+@if (!Model.MyEnrollments.Any())
+{
+    <p>You are not enrolled in any course yet.</p>
+}
+else
+{
+    <table>
+        <thead>
+            <tr><th>Course</th><th>Student</th><th>Enrolled</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var e in Model.MyEnrollments)
+            {
+                <tr>
+                    <td>@e.course.Title</td>
+                    <td>@e.student.FullName</td>
+                    <td>@e.EnrolledAt.ToString()</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h2>About Student</h2>
+<table>
+    <thead>
+        <tr><th>FullName</th><th>DateOfBirth</th><th>Address</th><th>IndexNumber</th><th>Email</th></tr>
+    </thead>
+    <tbody>
+            <tr>
+                <td>@Model.student.FullName</td>
+            <td>@Model.student.DateOfBirth</td>
+            <td>@Model.student.Address</td>
+            <td>@Model.student.IndexNumber</td>
+            <td>@Model.student.User.Email</td>
+            </tr>
+    </tbody>
+</table>
+
+<h2>All courses</h2>
+
+@if (!Model.AllCourses.Any())
+{
+    <p>There are no courses yet.</p>
+}
+else
+{
+    <table>
+        <thead>
+            <tr><th>Title</th><th>Description</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model.AllCourses)
+            {
+                <tr>
+                    <td>@c.Title</td>
+                    <td>@c.Description</td>
+                    <td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<form asp-action="Login" asp-controller="Account" method="post">
+    <button type="submit">Logout</button>
+</form>

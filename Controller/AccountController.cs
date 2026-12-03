@@ -1,9 +1,9 @@
 ﻿using Iknow_Project.Services;
 using Iknow_Project.ViewModels;
+using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Mvc;
-using System;
 
 public class AccountController : Controller
 {
@@ -14,10 +14,7 @@ public class AccountController : Controller
     }
 
     [HttpGet]
-    public IActionResult Login()
-    {
-        return View();
-    }
+    public IActionResult Login() { return View(); }
 
     [HttpPost]
     public async Task<IActionResult> Login(LoginViewModel model)
@@ -31,8 +28,19 @@ public class AccountController : Controller
             ModelState.AddModelError("", "Invalid email or password.");
             return View(model);
         }
-        Console.WriteLine("Logged in");
-        // Authentication successful, redirect to the appropriate page based on user role
+
+        var claims = new List<Claim>
+    {
+        new(ClaimTypes.NameIdentifier, user.UserId.ToString()),
+        new(ClaimTypes.Email, user.Email),
+        new(ClaimTypes.Role, user.UserRoleType)
+    };
+
+        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            new ClaimsPrincipal(identity));
+
         switch (user.UserRoleType)
         {
             case "Admin":
@@ -42,8 +50,23 @@ public class AccountController : Controller
             case "Student":
                 return RedirectToAction("Index", "Student");
             default:
-                ModelState.AddModelError("", "Unknown user role.");
-                return View(model);
+                return RedirectToAction("Login", "Account");
         }
+    }
+
+    [HttpGet]
+    public IActionResult Register() { return View(); }
+
+    [HttpPost]
+    public async Task<IActionResult> Register(RegisterViewModel model)
+    {
+        if (!ModelState.IsValid) { return View(model); }
+        var result = await _auth.RegisterAsync(model.Email, model.Password, model.FullName);
+        if (result == null)
+        {
+            ModelState.AddModelError(nameof(model.Email), "Registration failed. Please try again.");
+            return View(model);
+        }
+        return RedirectToAction("Login", "Account");
     }
 }

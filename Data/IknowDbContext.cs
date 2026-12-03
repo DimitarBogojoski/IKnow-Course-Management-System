@@ -16,7 +16,7 @@ public partial class IknowDbContext : DbContext
 
     public virtual DbSet<Course> Courses { get; set; }
 
-    public virtual DbSet<Enrolment> Enrolments { get; set; }
+    public virtual DbSet<Enrollment> Enrollments { get; set; }
 
     public virtual DbSet<Student> Students { get; set; }
 
@@ -48,18 +48,17 @@ public partial class IknowDbContext : DbContext
                 .HasConstraintName("FK_Courses_Teachers");
         });
 
-        modelBuilder.Entity<Enrolment>(entity =>
+        modelBuilder.Entity<Enrollment>(entity =>
         {
             entity.HasKey(e => e.EnrollmentId).HasName("PK__Enrolmen__7F68771B4590ACB2");
 
             entity.Property(e => e.EnrolledAt).HasDefaultValueSql("(sysdatetime())");
-            entity.Property(e => e.Status).HasDefaultValue("Active");
 
-            entity.HasOne(d => d.Course).WithMany(p => p.Enrolments)
+            entity.HasOne(d => d.Course).WithMany(p => p.Enrollments)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Enrolments_Courses");
 
-            entity.HasOne(d => d.Student).WithMany(p => p.Enrolments)
+            entity.HasOne(d => d.Student).WithMany(p => p.Enrollments)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Enrolments_Students");
         });

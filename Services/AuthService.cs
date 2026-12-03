@@ -13,6 +13,40 @@ public class AuthService : IAuthService
         _db = db;
     }
 
+    private async Task<int> GenerateStudentIndexAsync()
+    {
+        while (true)
+        {
+            var Index = Random.Shared.Next(100000, 1000000);   // 6 digits
+            var existingIndex = await _db.Students.AnyAsync(s => s.IndexNumber == Index);
+            if (!existingIndex) return Index;
+        }
+    }
+
+    public async Task<User?> RegisterAsync(string email, string password, string fullName)
+    {
+        email = email.Trim().ToLowerInvariant();
+
+        if (await _db.Users.AnyAsync(u => u.Email == email))
+        {
+            return null; // User already exists
+        }
+
+        var user = new User
+        {
+            Email = email,
+            UserRoleType = "Student",
+            Student = new Student { 
+                FullName = fullName,
+                IndexNumber = await GenerateStudentIndexAsync()
+            }
+        };
+        user.PasswordHash = _hasher.HashPassword(user, password);
+        _db.Users.Add(user);
+        await _db.SaveChangesAsync();
+        return user;
+    }
+
     public async Task<User?> ValidateAsync(string email, string password)
     {
         var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == email);
