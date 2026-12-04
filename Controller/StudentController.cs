@@ -9,24 +9,46 @@ using System;
 public class StudentController : Controller
 {
     private readonly IStudentService _studentService;
+    private readonly ICourseService _courseService;
+    private readonly IEnrollmentService _enrollmentService;
 
-    public StudentController(IStudentService studentService)
+    public StudentController(IStudentService studentService, ICourseService courseService, IEnrollmentService enrollmentService)
     {
         _studentService = studentService;
+        _courseService = courseService;
+        _enrollmentService = enrollmentService;
     }
 
     private int CurrentStudentId =>
     int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)
         ?? throw new InvalidOperationException("Student ID not found"));
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> SInfo()
     {
         var model = new StudentDashboardViewModel
         {
             student = await _studentService.GetStudentByIdAsync(CurrentStudentId) ?? throw new InvalidOperationException("Student not found"),
-            MyEnrollments = await _studentService.ListAllEnrollmentsAsync(CurrentStudentId),
-            AllCourses = await _studentService.ListAllCoursesAsync(CurrentStudentId),
+            MyEnrollments = await _enrollmentService.ListAllStudentEnrollmentsAsync(CurrentStudentId),
+        };
+        return View(model);
+    }
 
+    public async Task<IActionResult> AllCourses()
+    {
+        var model = new StudentDashboardViewModel
+        { 
+            AllCourses = await _courseService.ListCoursesAsync() ?? throw new InvalidOperationException("No course found"),
+
+        };
+        return View(model);
+    }
+
+    public async Task<IActionResult> SEnrolled()
+    {
+        var model = new StudentDashboardViewModel
+        {
+            MyEnrollments = await _enrollmentService.ListAllStudentEnrollmentsAsync(CurrentStudentId),
+            AllCourses = await _courseService.ListCoursesAsync() ?? throw new InvalidOperationException("No course found")
         };
         return View(model);
     }
@@ -56,17 +78,16 @@ public class StudentController : Controller
             model.Address,
             model.Email
          );
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(SInfo));
     }
 
     [HttpPost]
-    public async Task<IActionResult> Enroll(int courseId)
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveEnrollments(List<int> courseIds)
     {
-        var success = await _studentService.AddEnrollmentAsync(CurrentStudentId, courseId);
-        if (!success)
-        {
-            ModelState.AddModelError("", "You are already enrolled in this course.");
-        }
-        return RedirectToAction(nameof(Index));
+        await _enrollmentService.SaveEnrollmentsAsync(CurrentStudentId, courseIds ?? new List<int>());
+        TempData["SuccessMessage"] = "Enrollments updated successfully.";
+        return RedirectToAction(nameof(SEnrolled));
+
     }
 }

@@ -1,0 +1,38 @@
+@model Iknow_Project.ViewModels.StudentDashboardViewModel
+<form asp-action="SEnrolled" asp-controller="Student" method="get">
+    <button type="submit">My Enrollments</button>
+</form>
+<form asp-action="AllCourses" asp-controller="Student" method="get">
+    <button type="submit">All Courses</button>
+</form>
+<form asp-action="SInfo" asp-controller="Student" method="get">
+    <button type="submit">My Information</button>
+</form>
+
+<h2>All courses</h2>
+
+@if (!Model.AllCourses.Any())
+{
+    <p>There are no courses yet.</p>
+}
+else
+{
+    <table>
+        <thead>
+            <tr><th>Title</th><th>Description</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model.AllCourses)
+            {
+                <tr>
+                    <td>@c.Title</td>
+                    <td>@c.Description</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <form asp-action="Login" asp-controller="Account" method="post">
+        <button type="submit">Logout</button>
+    </form>

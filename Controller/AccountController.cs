@@ -48,7 +48,7 @@ public class AccountController : Controller
             case "Teacher":
                 return RedirectToAction("Index", "Teacher");
             case "Student":
-                return RedirectToAction("Index", "Student");
+                return RedirectToAction("SInfo", "Student");
             default:
                 return RedirectToAction("Login", "Account");
         }

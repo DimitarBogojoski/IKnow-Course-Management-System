@@ -1,0 +1,128 @@
+@model Iknow_Project.ViewModels.StudentDashboardViewModel
+
+@{
+    ViewData["Title"] = "My courses";
+
+    var enrolledIds = Model.MyEnrollments.Select(e => e.course.CourseId).ToHashSet();
+    var available = Model.AllCourses.Where(c => !enrolledIds.Contains(c.CourseId)).ToList();
+}
+
+<style>
+    .transfer {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        max-width: 800px;
+    }
+
+        .transfer .list {
+            flex: 1;
+        }
+
+        .transfer select {
+            width: 100%;
+        }
+
+        .transfer .buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+            .transfer .buttons button {
+                width: 48px;
+                padding: 6px 0;
+                font-size: 1.1rem;
+            }
+
+    .save-row {
+        margin-top: 16px;
+    }
+</style>
+
+<form asp-action="SEnrolled" asp-controller="Student" method="get">
+    <button type="submit">My Enrollments</button>
+</form>
+<form asp-action="AllCourses" asp-controller="Student" method="get">
+    <button type="submit">All Courses</button>
+</form>
+<form asp-action="SInfo" asp-controller="Student" method="get">
+    <button type="submit">My Information</button>
+</form>
+
+<h2>Courses</h2>
+
+@if (TempData["Message"] != null)
+{
+    <p>@TempData["Message"]</p>
+}
+
+<form id="saveForm" asp-action="SaveEnrollments" asp-controller="Student" method="post">
+    <div class="transfer">
+
+        <!-- LEFT: available courses (not submitted) -->
+        <div class="list">
+            <label for="availableList"><strong>Available courses</strong></label>
+            <select id="availableList" size="12" multiple>
+                @foreach (var c in available)
+                {
+                    <option value="@c.CourseId">@c.Title </option>
+                }
+            </select>
+        </div>
+
+        <!-- MIDDLE: buttons (only move items in the browser) -->
+        <div class="buttons">
+            <button type="button" id="addBtn" title="Add to my courses">&gt;</button>
+            <button type="button" id="removeBtn" title="Remove from my courses">&lt;</button>
+        </div>
+
+        <!-- RIGHT: my courses (submitted on Save) -->
+        <div class="list">
+            <label for="enrolledList"><strong>My courses</strong></label>
+            <select id="enrolledList" name="courseIds" size="12" multiple>
+                @foreach (var e in Model.MyEnrollments)
+                {
+                    <option value="@e.course.CourseId">@e.course.Title</option>
+                }
+            </select>
+        </div>
+
+    </div>
+
+    <div class="save-row">
+        <button type="submit">Save</button>
+    </div>
+</form>
+
+<form asp-action="Login" asp-controller="Account" method="post">
+    <button type="submit">Logout</button>
+</form>
+
+<script>
+    var availableList = document.getElementById('availableList');
+    var enrolledList = document.getElementById('enrolledList');
+
+    function moveSelected(source, target) {
+        var chosen = Array.prototype.slice.call(source.selectedOptions);
+        chosen.forEach(function (item) {
+            item.selected = false;
+            target.appendChild(item);
+        });
+    }
+
+    document.getElementById('addBtn').addEventListener('click', function () {
+        moveSelected(availableList, enrolledList);
+    });
+
+    document.getElementById('removeBtn').addEventListener('click', function () {
+        moveSelected(enrolledList, availableList);
+    });
+
+    // Only selected options are submitted, so select all of "My courses" before Save
+    document.getElementById('saveForm').addEventListener('submit', function () {
+        Array.prototype.forEach.call(enrolledList.options, function (item) {
+            item.selected = true;
+        });
+    });
+</script>

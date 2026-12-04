@@ -11,22 +11,6 @@ public class StudentService : IStudentService
     {
         _db = db;
     }
-    public async Task<bool> AddEnrollmentAsync(int studentId, int courseId)
-    {
-        var exists = await _db.Enrollments
-            .AnyAsync(e => e.StudentId == studentId && e.CourseId == courseId);
-        if (exists) { return false; }
-
-        _db.Enrollments.Add(new Enrollment
-        {
-            StudentId = studentId,
-            CourseId = courseId,
-            EnrolledAt = DateTime.Now
-        });
-
-        await _db.SaveChangesAsync();
-        return true;
-    }
 
     public async Task<Student?> AddorUpdateStudentInfo(int studentId, DateOnly dateOfBirth, string address, string email)
     {
@@ -44,30 +28,5 @@ public class StudentService : IStudentService
     public Task<Student?> GetStudentByIdAsync(int studentId)
     {
         return _db.Students.Include(s => s.User).FirstOrDefaultAsync(s => s.UserId == studentId);
-    }
-
-    public Task<List<CoursesDto>> ListAllCoursesAsync(int studentId)
-    {
-        return _db.Courses
-            .Select(c => new CoursesDto
-            {
-                CourseId = c.CourseId,
-                Title = c.Title,
-                Description = c.Description
-            })
-            .ToListAsync();
-    }
-
-    public  async Task<List<StudentEnrollmentDto>> ListAllEnrollmentsAsync(int studentId)
-    {
-        return await _db.Enrollments
-             .Where(e => e.StudentId == studentId)
-             .Select(e => new StudentEnrollmentDto
-             {
-                 student = e.Student,
-                 course = e.Course,
-                 EnrolledAt = DateOnly.FromDateTime(e.EnrolledAt)
-             })
-             .ToListAsync();
     }
 }

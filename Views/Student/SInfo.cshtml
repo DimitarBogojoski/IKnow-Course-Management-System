@@ -1,0 +1,60 @@
+@model Iknow_Project.ViewModels.StudentDashboardViewModel
+<form asp-action="SEnrolled" asp-controller="Student" method="get">
+    <button type="submit">My Enrollments</button>
+</form>
+<form asp-action="AllCourses" asp-controller="Student" method="get">
+    <button type="submit">All Courses</button>
+</form>
+<form asp-action="SInfo" asp-controller="Student" method="get">
+    <button type="submit">My Information</button>
+</form>
+<h2>Welcome @Model.student.FullName!</h2>
+
+<h2>About Student</h2>
+<table>
+    <thead>
+        <tr><th>FullName</th><th>DateOfBirth</th><th>Address</th><th>IndexNumber</th><th>Email</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>@Model.student.FullName</td>
+            <td>@Model.student.DateOfBirth</td>
+            <td>@Model.student.Address</td>
+            <td>@Model.student.IndexNumber</td>
+            <td>@Model.student.User.Email</td>
+            <td>
+                <a asp-action="EditStudentForm" class="btn btn-primary">
+                    Edit My Information
+                </a>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>My Enrollments</h2>
+
+@if (!Model.MyEnrollments.Any())
+{
+    <p>You are not enrolled in any courses yet.</p>
+}
+else
+{
+    <table>
+        <thead>
+            <tr><th>Title</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var e in Model.MyEnrollments)
+            {
+                <tr>
+                    <td>@e.course.Title</td>
+                    <td>@e.course.Description</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<form asp-action="Login" asp-controller="Account" method="post">
+    <button type="submit">Logout</button>
+</form>
