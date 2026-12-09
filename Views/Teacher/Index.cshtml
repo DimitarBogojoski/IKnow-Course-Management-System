@@ -1,0 +1,77 @@
+@model Iknow_Project.ViewModels.TeacherDashboardViewModel
+
+@if (TempData["Message"] != null)
+{
+    <p>@TempData["Message"]</p>
+}
+
+<h2>Courses without a teacher</h2>
+@if (!Model.FreeCourses.Any())
+{
+    <p>Every course has a teacher.</p>
+}
+else
+{
+    <table>
+        <thead><tr><th>Course</th><th>Description</th><th>Students</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var c in Model.FreeCourses)
+            {
+                <tr>
+                    <td>@c.Title</td>
+                    <td>@c.Description</td>
+                    <td>@c.StudentCount</td>
+                    <td>
+                        <form asp-action="TakeCourse" asp-controller="Teacher" method="post">
+                            <input type="hidden" name="courseId" value="@c.CourseId" />
+                            <button type="submit">Enroll as teacher</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h2>My courses</h2>
+@if (!Model.MyCourses.Any())
+{
+    <p>You don't teach any course yet.</p>
+}
+else
+{
+    <ul>
+        @foreach (var c in Model.MyCourses)
+        {
+            <li>@c.Title (@c.StudentCount students)</li>
+        }
+    </ul>
+}
+
+<h2>My students</h2>
+@if (!Model.MyStudents.Any())
+{
+    <p>No students yet.</p>
+}
+else
+{
+    <table>
+        <thead><tr><th>Index</th><th>Student</th><th>Course</th><th>Enrolled</th><th>Grade</th></tr></thead>
+        <tbody>
+            @foreach (var e in Model.MyStudents)
+            {
+                <tr>
+                    <td>@e.StudentIndex</td>
+                    <td>@e.StudentName</td>
+                    <td>@e.Title</td>
+                    <td>@e.EnrolledAt.ToString("dd.MM.yyyy")</td>
+                    <td>@e.Grade</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<form asp-action="Login" asp-controller="Account" method="post">
+    <button type="submit">Logout</button>
+</form>

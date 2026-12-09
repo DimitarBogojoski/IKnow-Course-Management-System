@@ -16,12 +16,12 @@ public partial class Course
 
     public string? Description { get; set; }
 
-    public int TeacherId { get; set; }
+    public int? TeacherId { get; set; }
 
     public int AdminId { get; set; }
 
     [StringLength(20)]
-    public string? Grade { get; set; }
+    public int Grade { get; set; }
 
     [ForeignKey("AdminId")]
     [InverseProperty("Courses")]
@@ -32,5 +32,5 @@ public partial class Course
 
     [ForeignKey("TeacherId")]
     [InverseProperty("Courses")]
-    public virtual Teacher Teacher { get; set; } = null!;
+    public virtual Teacher? Teacher { get; set; } = null!;
 }

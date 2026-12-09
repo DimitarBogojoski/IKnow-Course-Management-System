@@ -25,8 +25,8 @@ else
             @foreach (var e in Model.MyEnrollments)
             {
                 <tr>
-                    <td>@e.course.Title</td>
-                    <td>@e.student.FullName</td>
+                    <td>@e.CourseTitle</td>
+                    <td>@e.StudentName</td>
                     <td>@e.EnrolledAt.ToString()</td>
                 </tr>
             }

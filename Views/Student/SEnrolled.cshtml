@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = "My courses";
 
-    var enrolledIds = Model.MyEnrollments.Select(e => e.course.CourseId).ToHashSet();
+    var enrolledIds = Model.MyEnrollments.Select(e => e.CourseId).ToHashSet();
     var available = Model.AllCourses.Where(c => !enrolledIds.Contains(c.CourseId)).ToList();
 }
 
@@ -83,7 +83,7 @@
             <select id="enrolledList" name="courseIds" size="12" multiple>
                 @foreach (var e in Model.MyEnrollments)
                 {
-                    <option value="@e.course.CourseId">@e.course.Title</option>
+                    <option value="@e.CourseId">@e.CourseTitle</option>
                 }
             </select>
         </div>

@@ -35,9 +35,13 @@ public class EnrollmentService : IEnrollmentService
      .Where(e => e.StudentId == studentId)
      .Select(e => new StudentEnrollmentDto
      {
-         student = e.Student,
-         course = e.Course,
-         EnrolledAt = DateOnly.FromDateTime(e.EnrolledAt)
+         EnrollmentId = e.EnrollmentId,
+         CourseId = e.CourseId,
+         CourseTitle = e.Course.Title,
+         CourseDescription = e.Course.Description,
+         StudentName = e.Student.FullName,
+         TeacherName = e.Course.Teacher != null ? e.Course.Teacher.FullName : "Waiting for Teacher",
+         EnrolledAt = e.EnrolledAt
      })
      .ToListAsync();
     }

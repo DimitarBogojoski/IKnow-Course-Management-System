@@ -41,14 +41,15 @@ else
 {
     <table>
         <thead>
-            <tr><th>Title</th><th>Description</th></tr>
+            <tr><th>Title</th><th>Description</th><th>Teacher</th></tr>
         </thead>
         <tbody>
             @foreach (var e in Model.MyEnrollments)
             {
                 <tr>
-                    <td>@e.course.Title</td>
-                    <td>@e.course.Description</td>
+                    <td>@e.CourseTitle</td>
+                    <td>@e.CourseDescription</td>
+                    <td>@e.TeacherName</td>
                 </tr>
             }
         </tbody>
