@@ -1,0 +1,25 @@
+@model Iknow_Project.ViewModels.GradeFormViewModel
+
+@{
+    ViewData["Title"] = "Set grade";
+}
+
+<h2>Set grade</h2>
+
+<p><strong>Student:</strong> @Model.StudentName</p>
+<p><strong>Course:</strong> @Model.CourseTitle</p>
+
+<form asp-action="GradeForm" asp-controller="Teacher" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <input type="hidden" asp-for="EnrollmentId" />
+
+    <div>
+        <label asp-for="Grade">Grade (5 to 10)</label>
+        <input asp-for="Grade" type="text" inputmode="numeric" autocomplete="off" />
+        <span asp-validation-for="Grade" class="text-danger"></span>
+    </div>
+
+    <button type="submit">Save</button>
+    <a asp-action="Index" asp-controller="Teacher">Cancel</a>
+</form>

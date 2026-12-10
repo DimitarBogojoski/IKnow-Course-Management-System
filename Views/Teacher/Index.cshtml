@@ -65,7 +65,10 @@ else
                     <td>@e.StudentName</td>
                     <td>@e.Title</td>
                     <td>@e.EnrolledAt.ToString("dd.MM.yyyy")</td>
-                    <td>@e.Grade</td>
+                    <td>
+                        @(e.Grade.ToString() ?? "Not graded")
+                        <a asp-action="GradeForm" asp-controller="Teacher" asp-route-enrollmentId="@e.EnrollmentId">Grade</a>
+                    </td>
                 </tr>
             }
         </tbody>

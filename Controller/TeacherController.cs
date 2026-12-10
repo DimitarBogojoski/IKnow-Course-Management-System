@@ -1,4 +1,5 @@
-﻿using Iknow_Project.ViewModels;
+﻿using Iknow_Project.Models;
+using Iknow_Project.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -32,6 +33,31 @@ public class TeacherController : Controller
     {
         var ok = await _teacherService.TakeCourseAsync(CurrentTeacherId, courseId);
         TempData["Message"] = ok ? "Course successfully assigned to you." : "Another teacher has assigned this course.";
+        return RedirectToAction(nameof(Index));
+    }
+    [HttpGet]
+    public async Task<IActionResult> GradeForm(int enrollmentId)
+    {
+        var model = await _teacherService.GetGradeFormAsync(CurrentTeacherId, enrollmentId);
+        if (model == null) return NotFound();
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> GradeForm(GradeFormViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            var info = await _teacherService.GetGradeFormAsync(CurrentTeacherId, model.EnrollmentId);
+            if (info == null) return NotFound();
+            model.StudentName = info.StudentName;
+            model.CourseTitle = info.CourseTitle;
+            return View(model);
+        }
+        var ok = await _teacherService.SetGradeAsync(CurrentTeacherId, model.EnrollmentId, model.Grade ?? 0);
+        if (!ok) return NotFound();
+        TempData["Message"] = "Grade updated successfully.";
         return RedirectToAction(nameof(Index));
     }
 }
