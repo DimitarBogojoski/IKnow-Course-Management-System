@@ -1,4 +1,5 @@
 ﻿using System;
+namespace Iknow_Project.ViewModels;
 
 public class TeacherCourseDto
 {

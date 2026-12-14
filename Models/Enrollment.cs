@@ -18,6 +18,8 @@ public partial class Enrollment
 
     public DateTime EnrolledAt { get; set; }
 
+    public int? Grade { get; set; }
+
     [ForeignKey("CourseId")]
     [InverseProperty("Enrollments")]
     public virtual Course Course { get; set; } = null!;

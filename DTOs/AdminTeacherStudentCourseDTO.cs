@@ -1,10 +1,9 @@
 ﻿using System;
-
-public class TeacherEnrollmentDto
+namespace Iknow_Project.ViewModels;
+public class AdminTeacherStudentCourseDTO
 {
-    public int EnrollmentId { get; set; }
+    public string TeacherName { get; set; } = "";
     public string StudentName { get; set; } = "";
     public string CourseTitle { get; set; } = "";
-    public DateTime EnrolledAt { get; set; }
     public int? Grade { get; set; }
 }

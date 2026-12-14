@@ -54,7 +54,7 @@ public class StudentController : Controller
     }
 
     [HttpGet]
-    public IActionResult EditStudentForm() { 
+    public IActionResult EditStudentInfoForm() { 
     var student = _studentService.GetStudentByIdAsync(CurrentStudentId).Result ?? throw new InvalidOperationException("Student not found");
         var model = new StudentEditViewModel
         {

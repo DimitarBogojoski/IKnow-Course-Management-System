@@ -23,7 +23,7 @@
             <td>@Model.student.IndexNumber</td>
             <td>@Model.student.User.Email</td>
             <td>
-                <a asp-action="EditStudentForm" class="btn btn-primary">
+                <a asp-action="EditStudentInfoForm" class="btn btn-primary">
                     Edit My Information
                 </a>
             </td>
@@ -41,7 +41,7 @@ else
 {
     <table>
         <thead>
-            <tr><th>Title</th><th>Description</th><th>Teacher</th></tr>
+            <tr><th>Title</th><th>Description</th><th>Teacher</th><th>Grade</th></tr>
         </thead>
         <tbody>
             @foreach (var e in Model.MyEnrollments)
@@ -50,6 +50,7 @@ else
                     <td>@e.CourseTitle</td>
                     <td>@e.CourseDescription</td>
                     <td>@e.TeacherName</td>
+                    <td>@e.Grade</td>
                 </tr>
             }
         </tbody>

@@ -43,9 +43,7 @@ public partial class IknowDbContext : DbContext
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Courses_Admins");
 
-            entity.HasOne(d => d.Teacher).WithMany(p => p.Courses)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Courses_Teachers");
+            entity.HasOne(d => d.Teacher).WithMany(p => p.Courses).HasConstraintName("FK_Courses_Teachers");
         });
 
         modelBuilder.Entity<Enrollment>(entity =>

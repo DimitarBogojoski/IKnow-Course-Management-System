@@ -21,7 +21,7 @@ public class TeacherService : ITeacherService
                 EnrollmentId = e.EnrollmentId,
                 StudentName = e.Student.FullName,
                 CourseTitle = e.Course.Title,
-                Grade = e.Course.Grade
+                Grade = e.Grade
             })
             .FirstOrDefaultAsync();
     }
@@ -68,7 +68,7 @@ public class TeacherService : ITeacherService
                 Description = e.Course.Description,
                 StudentCount = e.Course.Enrollments.Count(),
                 StudentIndex = e.Student.IndexNumber.ToString() ?? "",
-                Grade = e.Course.Grade,
+                Grade = e.Grade?? 5,
                 StudentName = e.Student.FullName,
                 EnrolledAt = e.EnrolledAt
             })
@@ -79,9 +79,10 @@ public class TeacherService : ITeacherService
     {
         if (grade is < 5 or > 10) return false;
 
-         var updated = await _db.Enrollments
-            .Where(e => e.EnrollmentId == enrollmentId && e.Course.TeacherId == teacherId)
-            .ExecuteUpdateAsync(s => s.SetProperty(e => e.Course.Grade, grade));
+        var updated = await _db.Enrollments
+            .Where(e => e.EnrollmentId == enrollmentId      // ← picks the one student
+                     && e.Course.TeacherId == teacherId)    // ← only checks ownership
+            .ExecuteUpdateAsync(s => s.SetProperty(e => e.Grade, grade));
 
         return updated > 0;
     }

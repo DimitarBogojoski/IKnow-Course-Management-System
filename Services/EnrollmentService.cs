@@ -41,7 +41,8 @@ public class EnrollmentService : IEnrollmentService
          CourseDescription = e.Course.Description,
          StudentName = e.Student.FullName,
          TeacherName = e.Course.Teacher != null ? e.Course.Teacher.FullName : "Waiting for Teacher",
-         EnrolledAt = e.EnrolledAt
+         EnrolledAt = e.EnrolledAt,
+         Grade = e.Grade ?? 5
      })
      .ToListAsync();
     }

@@ -1,0 +1,75 @@
+@model Iknow_Project.ViewModels.AdminDashboardViewModel
+
+@if (TempData["Message"] != null)
+{
+    <p>@TempData["Message"]</p>
+}
+
+<h2>All Students</h2>
+@if (!Model.students.Any())
+{
+    <p>There are no students.</p>
+}
+else
+{
+    <table>
+        <thead><tr><th>Index</th><th>Students</th></tr></thead>
+        <tbody>
+            @foreach (var c in Model.students)
+            {
+                <tr>
+                    <td>@c.IndexNumber</td>
+                    <td>@c.FullName</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h2>My Teachers</h2>
+@if (!Model.teachers.Any())
+{
+    <p>There are no teachers.</p>
+}
+else
+{
+    <table>
+        <thead><tr><th>Teacher</th><th>Course</th></tr></thead>
+        <tbody>
+            @foreach (var t in Model.teachers)
+            {
+                <tr>
+                    <td>@t.FullName</td>
+                    <td>@(t.CourseTitles.Any() ? string.Join(", ",t.CourseTitles) : "No courses")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h2>Course to Teacer to Student</h2>
+@if (!Model.teacherCourses.Any())
+{
+    <p>There are no enrolled courses.</p>
+}
+else
+{
+    <table>
+        <thead><tr><th>Course</th><th>Teacher</th><th>Student</th><th>Grade</th></tr></thead>
+        <tbody>
+            @foreach (var e in Model.teacherCourses)
+            {
+                <tr>
+                    <td>@e.CourseTitle</td>
+                    <td>@e.TeacherName</td>
+                    <td>@e.StudentName</td>
+                    <td>@e.Grade</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<form asp-action="Login" asp-controller="Account" method="post">
+    <button type="submit">Logout</button>
+</form>

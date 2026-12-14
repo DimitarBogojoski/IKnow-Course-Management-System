@@ -9,5 +9,6 @@
         public string StudentName { get; set; } = "";
         public string TeacherName { get; set; } = "Waiting for a teacher";
         public DateTime EnrolledAt { get; set; }
+        public int Grade { get; set; }
     }
 }
