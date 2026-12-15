@@ -1,0 +1,41 @@
+@model Iknow_Project.ViewModels.StudentEditViewModel
+
+@{
+    var isAdmin = User.IsInRole("Admin");
+    var controllerName = isAdmin ? "Admin" : "Student";   // where the form posts and cancel goes
+    var action = isAdmin ? "Index" : "SInfo";
+}
+
+<h2>@(isAdmin ? "Edit student" : "My information")</h2>
+
+<form asp-action="UpdateStudentInfo" asp-controller="@controllerName" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="StudentId" />
+
+    <div>
+        <label asp-for="Email"></label>
+        <input asp-for="Email" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div>
+        <label asp-for="Address"></label>
+        <input asp-for="Address" />
+        <span asp-validation-for="Address" class="text-danger"></span>
+    </div>
+
+    <div>
+        <label asp-for="DateOfBirth"></label>
+        <input asp-for="DateOfBirth" />
+        <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+    </div>
+
+    @if (isAdmin)
+    {
+       
+        <!-- fields only the admin may change go here -->
+    }
+
+    <button type="submit">Save</button>
+    <a asp-action="@action" asp-controller="@controllerName">Cancel</a>
+</form>

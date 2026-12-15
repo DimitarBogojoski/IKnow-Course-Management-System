@@ -20,6 +20,20 @@ else
                 <tr>
                     <td>@c.IndexNumber</td>
                     <td>@c.FullName</td>
+                    <td>
+                        <a asp-action="EditStudentInfoForm" asp-controller="Admin" asp-route-id="@c.UserId" class="btn btn-primary">
+                            Edit Student Information
+                        </a>
+                    </td>
+                    <td>
+                        <form asp-action="DeleteStudent" asp-controller="Admin" method="post"
+                              style="display:inline"
+                              data-confirm="@($"Delete {c.FullName}? This also removes their enrollments and cannot be undone.")"
+                              onsubmit="return confirm(this.dataset.confirm);">
+                            <input type="hidden" name="studentId" value="@c.UserId" />
+                            <button type="submit" class="btn btn-danger">Delete</button>
+                        </form>
+                    </td>
                 </tr>
             }
         </tbody>

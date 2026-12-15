@@ -54,26 +54,20 @@ public class StudentController : Controller
     }
 
     [HttpGet]
-    public IActionResult EditStudentInfoForm() { 
-    var student = _studentService.GetStudentByIdAsync(CurrentStudentId).Result ?? throw new InvalidOperationException("Student not found");
-        var model = new StudentEditViewModel
-        {
-            StudentId = student.UserId,
-            DateOfBirth = student.DateOfBirth ?? DateOnly.MinValue,
-            Address = student.Address ?? string.Empty,
-            Email = student.User.Email ?? string.Empty
-        };
-        return View(model);
+    public async Task<IActionResult> EditStudentInfoForm() {
+        var model = await _studentService.GetEditModelAsync(CurrentStudentId);
+        if (model == null) return NotFound();
+        return View("EditStudentInfoForm", model);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdateStudentInfo(StudentEditViewModel model)
     {
-       if(!ModelState.IsValid) {  return View("EditStudentForm", model); }
+       if(!ModelState.IsValid) {  return View("EditStudentInfoForm", model); }
 
         await _studentService.AddorUpdateStudentInfo(
-            model.StudentId,
+            CurrentStudentId,
             model.DateOfBirth,
             model.Address,
             model.Email

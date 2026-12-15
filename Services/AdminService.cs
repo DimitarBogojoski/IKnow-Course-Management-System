@@ -44,7 +44,21 @@ public class AdminService : IAdminService
             .ToListAsync();
     }
 
-    
+    public async Task<bool> DeleteStudentAsync(int studentId)
+    {
+        await using var tx = await _db.Database.BeginTransactionAsync();
+        await _db.Enrollments.Where(e => e.StudentId == studentId).ExecuteDeleteAsync();
+        var delete = await _db.Users.Where(u => u.UserId == studentId && u.UserRoleType == "Student")
+            .ExecuteDeleteAsync();
+
+        if (delete == 0)
+        {
+            await tx.RollbackAsync();
+            return false;
+        }
+        await tx.CommitAsync();
+        return true;
+    }
 
 
 }

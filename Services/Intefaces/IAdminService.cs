@@ -7,4 +7,5 @@ public interface IAdminService
     Task<List<AdminTeacherDto>> ListTeachersAsync();
     Task<List<Student>> ListStudentsAsync();
     Task<List<AdminTeacherStudentCourseDTO>> ListTeacherCoursesAsync();
+    Task<bool> DeleteStudentAsync(int studentId);
 }
