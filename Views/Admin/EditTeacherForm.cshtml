@@ -1,0 +1,51 @@
+@model Iknow_Project.ViewModels.TeacherEditViewModel
+
+@{
+    ViewData["Title"] = "Edit teacher";
+}
+<h2>Edit teacher</h2>
+<form asp-action="EditTeacherForm" asp-controller="Admin" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="TeacherId" />
+
+    <div>
+        <label asp-for="FullName"></label>
+        <input asp-for="FullName" />
+        <span asp-validation-for="FullName" class="text-danger"></span>
+    </div>
+
+    <div>
+        <label asp-for="Email"></label>
+        <input asp-for="Email" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div>
+        <label asp-for="Bio"></label>
+        <textarea asp-for="Bio" rows="5" cols="50"></textarea>
+        <span asp-validation-for="Bio" class="text-danger"></span>
+    </div>
+
+    <h4>Courses</h4>
+    @if (!Model.AvailableCourses.Any())
+    {
+        <p>There are no courses to assign.</p>
+    }
+    else
+    {
+        <p>Tick the courses this teacher teaches. Unticking a course removes the teacher from it.</p>
+        @foreach (var c in Model.AvailableCourses)
+        {
+            <div>
+                <label>
+                    <input type="checkbox" name="SelectedCourseIds" value="@c.CourseId"
+                           checked="@Model.SelectedCourseIds.Contains(c.CourseId)" />
+                    @c.Title
+                </label>
+            </div>
+        }
+    }
+
+    <button type="submit">Save</button>
+    <a asp-action="Index" asp-controller="Admin">Cancel</a>
+</form>

@@ -26,11 +26,11 @@ else
                         </a>
                     </td>
                     <td>
-                        <form asp-action="DeleteStudent" asp-controller="Admin" method="post"
+                        <form asp-action="DeleteUserConfirmed" asp-controller="Admin" method="post"
                               style="display:inline"
-                              data-confirm="@($"Delete {c.FullName}? This also removes their enrollments and cannot be undone.")"
+                              data-confirm="@($"Delete student {c.FullName}? Their enrollments and grades will be removed. This cannot be undone.")"
                               onsubmit="return confirm(this.dataset.confirm);">
-                            <input type="hidden" name="studentId" value="@c.UserId" />
+                              <input type="hidden" name="userId" value="@c.UserId" />
                             <button type="submit" class="btn btn-danger">Delete</button>
                         </form>
                     </td>
@@ -55,6 +55,23 @@ else
                 <tr>
                     <td>@t.FullName</td>
                     <td>@(t.CourseTitles.Any() ? string.Join(", ",t.CourseTitles) : "No courses")</td>
+                    <td>
+                        <form asp-action="DeleteUserConfirmed" asp-controller="Admin" method="post"
+                              style="display:inline"
+                              data-confirm="@($"Delete teacher {t.FullName}? Their courses will be left without a teacher. This cannot be undone.")"
+                              onsubmit="return confirm(this.dataset.confirm);">
+                            <input type="hidden" name="userId" value="@t.TeacherId" />
+                            <button type="submit" class="btn btn-danger">Delete</button>
+                        </form>
+                    </td>
+                    <td>
+                        <a asp-action="EditTeacherForm"
+                           asp-controller="Admin"
+                           asp-route-id="@t.TeacherId"
+                           class="btn btn-primary">
+                            Edit
+                        </a>
+                    </td>
                 </tr>
             }
         </tbody>

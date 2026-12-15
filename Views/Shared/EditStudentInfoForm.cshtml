@@ -30,12 +30,6 @@
         <span asp-validation-for="DateOfBirth" class="text-danger"></span>
     </div>
 
-    @if (isAdmin)
-    {
-       
-        <!-- fields only the admin may change go here -->
-    }
-
     <button type="submit">Save</button>
     <a asp-action="@action" asp-controller="@controllerName">Cancel</a>
 </form>

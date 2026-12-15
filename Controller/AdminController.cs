@@ -51,10 +51,52 @@ public class AdminController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteStudent(int studentId)
+    public async Task<IActionResult> DeleteUserConfirmed(int userId)
     {
-        var ok = await _adminService.DeleteStudentAsync(studentId);
-        TempData["Message"] = ok ? "Student deleted" : "Student not found";
+        var ok = await _adminService.DeleteUserAsync(userId);
+        TempData["Message"] = ok ? "User deleted" : "User not found";
         return RedirectToAction(nameof(Index));
+    }
+    [HttpGet]
+    public async Task<IActionResult> EditTeacherForm(int id)
+    {
+        Console.WriteLine($"EditTeacher GET id={id}");
+        var model = await _adminService.GetTeacherEditModelAsync(id);
+        if (model == null) return NotFound();
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditTeacherForm(TeacherEditViewModel model)
+    {
+        if (!ModelState.IsValid) 
+        {
+            await ReloadCoursesAsync(model);
+            return View(model); }
+
+        var error = await _adminService.UpdateTeacherAsync(
+            model.TeacherId,
+            model.FullName,
+            model.Bio,
+            model.Email,
+            model.SelectedCourseIds
+            );
+
+        if (error != null)
+        {
+            ModelState.AddModelError("", error);
+            await ReloadCoursesAsync(model);
+            return View(model);
+        }
+
+        TempData["Message"] = "Teacher updated";
+        return RedirectToAction(nameof(Index));
+    }
+
+    private async Task ReloadCoursesAsync(TeacherEditViewModel model)
+    {
+        var current = await _adminService.GetTeacherEditModelAsync(model.TeacherId);
+        model.AvailableCourses = current?.AvailableCourses ?? new List<TeacherCourseDto>();
     }
 }
