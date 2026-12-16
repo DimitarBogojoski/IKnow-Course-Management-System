@@ -8,11 +8,13 @@ public class AdminController : Controller
 {
     readonly IAdminService _adminService;
     readonly IStudentService _studentService;
+    private readonly IAuthService _auth;
 
-    public AdminController(IStudentService studentService, IAdminService adminService)
+    public AdminController(IStudentService studentService, IAdminService adminService, IAuthService auth)
     {
         _studentService = studentService;
         _adminService = adminService;
+        _auth = auth;
     }
 
     public async Task<IActionResult> Index()
@@ -98,5 +100,23 @@ public class AdminController : Controller
     {
         var current = await _adminService.GetTeacherEditModelAsync(model.TeacherId);
         model.AvailableCourses = current?.AvailableCourses ?? new List<TeacherCourseDto>();
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Register()
+    {
+        return View();
+    }
+    [HttpPost]
+    public async Task<IActionResult> Register(RegisterViewModel model)
+    {
+        if (!ModelState.IsValid) { return View(model); }
+        var result = await _auth.RegisterAsync(model.Email, model.Password, model.FullName, role: "Teacher");
+        if (result == null)
+        {
+            ModelState.AddModelError(nameof(model.Email), "Registration failed. Please try again.");
+            return View(model);
+        }
+        return RedirectToAction("Login", "Account");
     }
 }

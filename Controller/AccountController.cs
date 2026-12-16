@@ -61,7 +61,7 @@ public class AccountController : Controller
     public async Task<IActionResult> Register(RegisterViewModel model)
     {
         if (!ModelState.IsValid) { return View(model); }
-        var result = await _auth.RegisterAsync(model.Email, model.Password, model.FullName);
+        var result = await _auth.RegisterAsync(model.Email, model.Password, model.FullName,role:"Student");
         if (result == null)
         {
             ModelState.AddModelError(nameof(model.Email), "Registration failed. Please try again.");

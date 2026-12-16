@@ -6,5 +6,5 @@ public interface IAuthService
 {
 	Task<User?> ValidateAsync(string email, string password);
 
-	Task<User?> RegisterAsync(string email, string password, string fullName);
+	Task<User?> RegisterAsync(string email, string password, string fullName,string role);
 }

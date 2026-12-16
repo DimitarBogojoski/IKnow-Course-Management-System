@@ -31,5 +31,11 @@
 
     <button type="submit">Create account</button>
 </form>
-
-<p>Already have an account? <a asp-action="Login">Login</a></p>
+@if (User.IsInRole("Admin"))
+{
+    <a asp-action="Index" asp-controller="Admin">Cancel</a>
+}
+else
+{
+    <p>Already have an account? <a asp-action="Login" asp-controller="Account">Login</a></p>
+}

@@ -23,24 +23,42 @@ public class AuthService : IAuthService
         }
     }
 
-    public async Task<User?> RegisterAsync(string email, string password, string fullName)
+    public async Task<User?> RegisterAsync(string email, string password, string fullName, string role)
     {
+        var user = new User();
         email = email.Trim().ToLowerInvariant();
 
         if (await _db.Users.AnyAsync(u => u.Email == email))
         {
-            return null; // User already exists
+            return null; 
         }
-
-        var user = new User
+        if (role == "Student")
         {
-            Email = email,
-            UserRoleType = "Student",
-            Student = new Student { 
-                FullName = fullName,
-                IndexNumber = await GenerateStudentIndexAsync()
-            }
-        };
+            user = new User
+            {
+                Email = email,
+                UserRoleType = "Student",
+                Student = new Student
+                {
+                    FullName = fullName,
+                    IndexNumber = await GenerateStudentIndexAsync()
+                }
+            };
+        }
+        if (role == "Teacher")
+        {
+            user = new User
+            {
+                Email = email,
+                UserRoleType = "Teacher",
+                Teacher = new Teacher
+                {
+                    FullName = fullName,
+                    Bio = "",
+                    Courses = new List<Course>()
+                }
+            };
+        }
         user.PasswordHash = _hasher.HashPassword(user, password);
         _db.Users.Add(user);
         await _db.SaveChangesAsync();
@@ -55,4 +73,5 @@ public class AuthService : IAuthService
         var result = _hasher.VerifyHashedPassword(user, user.PasswordHash, password);
         return result == PasswordVerificationResult.Success ? user : null;
     }
+
 }
