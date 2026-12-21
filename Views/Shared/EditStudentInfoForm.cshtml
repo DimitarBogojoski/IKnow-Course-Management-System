@@ -2,7 +2,7 @@
 
 @{
     var isAdmin = User.IsInRole("Admin");
-    var controllerName = isAdmin ? "Admin" : "Student";   // where the form posts and cancel goes
+    var controllerName = isAdmin ? "Admin" : "Student";   
     var action = isAdmin ? "Index" : "SInfo";
 }
 

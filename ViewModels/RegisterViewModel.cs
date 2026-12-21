@@ -19,4 +19,6 @@ public class RegisterViewModel
     [Compare(nameof(Password),ErrorMessage = "The password does not match.")]
     [Display(Name = "Confirm Password")]
     public string ConfirmPassword { get; set; } = string.Empty;
+
+    public string? Role { get; set; }
 }

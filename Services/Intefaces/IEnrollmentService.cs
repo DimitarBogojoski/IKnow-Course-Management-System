@@ -8,4 +8,5 @@ public interface IEnrollmentService
 	Task<bool> AddEnrollmentAsync(int studentId, int courseId);
 	Task SaveEnrollmentsAsync(int studentId, List<int> courseIds);
     Task<bool> DropEnrollmentAsync(int studentId, int courseId);
+	Task<double?> StudentAverageGradeAsync(int studentId);
 }

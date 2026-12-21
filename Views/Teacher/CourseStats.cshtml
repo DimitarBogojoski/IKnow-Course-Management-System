@@ -1,0 +1,47 @@
+@model Iknow_Project.ViewModels.CourseStatsDto
+
+@{
+    ViewData["Title"] = "Course statistics";
+    var maxCount = Model.Distribution.Any() ? Model.Distribution.Values.Max() : 1;
+}
+
+<h2>@Model.Title: statistics</h2>
+
+<table>
+    <tbody>
+        <tr><th>Students enrolled</th><td>@Model.StudentCount</td></tr>
+        <tr><th>Students graded</th><td>@Model.GradedCount</td></tr>
+
+        @if (Model.GradedCount == 0)
+        {
+            <tr><td colspan="2">No grades have been entered yet.</td></tr>
+        }
+        else
+        {
+            <tr><th>Median</th><td>@Model.Median!.Value.ToString("0.0")</td></tr>
+            <tr><th>Mode</th><td>@string.Join(", ", Model.Modes)</td></tr>
+            <tr><th>Average</th><td>@Model.Average!.Value.ToString("0.00")</td></tr>
+        }
+    </tbody>
+</table>
+
+@if (Model.GradedCount > 0)
+{
+    <h3>Grade distribution</h3>
+    <table>
+        <tbody>
+            @foreach (var item in Model.Distribution)
+            {
+                <tr>
+                    <td style="width:50px">@item.Key</td>
+                    <td style="width:300px">
+                        <div style="background:#4a90d9; height:16px; width:@(item.Value * 100 / maxCount)%"></div>
+                    </td>
+                    <td>@item.Value</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<p><a asp-action="Index" asp-controller="Teacher">Back</a></p>

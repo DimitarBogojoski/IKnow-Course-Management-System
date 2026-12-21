@@ -10,4 +10,6 @@ public interface IAdminService
     Task<bool> DeleteUserAsync(int userId);
     Task<TeacherEditViewModel?> GetTeacherEditModelAsync(int teacherId);
     Task<string?> UpdateTeacherAsync(int teacherId, string fullName, string? bio, string email, List<int> courseIds);
+    Task<GradeFormViewModel?> GetGradeFormAsync(int enrollmentId);
+    Task<bool> SetGradeAsync(int enrollmentId, int? grade);
 }

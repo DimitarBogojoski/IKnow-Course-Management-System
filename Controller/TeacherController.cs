@@ -60,4 +60,12 @@ public class TeacherController : Controller
         TempData["Message"] = "Grade updated successfully.";
         return RedirectToAction(nameof(Index));
     }
+
+    [HttpGet]
+    public async Task<IActionResult> CourseStats(int id)
+    {
+        var model = await _teacherService.GetCourseStatsAsync(CurrentTeacherId, id);
+        if(model == null) return NotFound($"No course {id} taught by teacher {CurrentTeacherId}");
+        return View(model);
+    }
 }

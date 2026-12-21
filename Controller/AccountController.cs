@@ -13,6 +13,8 @@ public class AccountController : Controller
         _auth = auth;
     }
 
+    public IActionResult AccessDenied() => View();
+
     [HttpGet]
     public IActionResult Login() { return View(); }
 
@@ -69,4 +71,50 @@ public class AccountController : Controller
         }
         return RedirectToAction("Login", "Account");
     }
+    [HttpGet]
+    public IActionResult ForgotPassword() => View();
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
+    {
+        if (!ModelState.IsValid) return View(model);
+
+        var email = model.Email.Trim().ToLowerInvariant();
+        var token = await _auth.CreatePasswordResetTokenAsync(email);
+
+        if (token != null)
+        {
+            var link = Url.Action("ResetPassword", "Account", new { email, token }, Request.Scheme);
+            Console.WriteLine("PASSWORD RESET LINK: " + link);
+        }
+        return RedirectToAction(nameof(ForgotPasswordConfirmation));
+    }
+
+    public IActionResult ForgotPasswordConfirmation() => View();
+
+    [HttpGet]
+    public IActionResult ResetPassword(string? email, string? token)
+    {
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(token))
+            return NotFound();
+        return View(new ResetPasswordViewModel { Email = email, Token = token });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
+    {
+        if (!ModelState.IsValid) return View(model);
+
+        var ok = await _auth.ResetPasswordAsync(model.Email, model.Token, model.Password);
+        if (!ok)
+        {
+            ModelState.AddModelError("", "This reset link is invalid or has expired.");
+            return View(model);
+        }
+        return RedirectToAction(nameof(ResetPasswordConfirmation));
+    }
+
+    public IActionResult ResetPasswordConfirmation() => View();
 }

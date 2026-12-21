@@ -1,4 +1,5 @@
-﻿using Iknow_Project.Services;
+﻿using Iknow_Project.Models;
+using Iknow_Project.Services;
 using Iknow_Project.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -6,8 +7,8 @@ using System;
 [Authorize(Roles = "Admin")]
 public class AdminController : Controller
 {
-    readonly IAdminService _adminService;
-    readonly IStudentService _studentService;
+    private readonly IAdminService _adminService;
+    private readonly IStudentService _studentService;
     private readonly IAuthService _auth;
 
     public AdminController(IStudentService studentService, IAdminService adminService, IAuthService auth)
@@ -111,12 +112,38 @@ public class AdminController : Controller
     public async Task<IActionResult> Register(RegisterViewModel model)
     {
         if (!ModelState.IsValid) { return View(model); }
-        var result = await _auth.RegisterAsync(model.Email, model.Password, model.FullName, role: "Teacher");
+        var result = await _auth.RegisterAsync(model.Email, model.Password, model.FullName, model.Role);
         if (result == null)
         {
             ModelState.AddModelError(nameof(model.Email), "Registration failed. Please try again.");
             return View(model);
         }
         return RedirectToAction("Login", "Account");
+    }
+    [HttpGet]
+    public async Task<IActionResult> GradeForm(int enrollmentId)
+    {
+        var model = await _adminService.GetGradeFormAsync(enrollmentId);
+        if (model == null) return NotFound();
+        return View("GradeForm",model);
+    }
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> GradeForm(GradeFormViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            var info = await _adminService.GetGradeFormAsync(model.EnrollmentId);
+            if (info == null) return NotFound();
+            model.StudentName = info.StudentName;
+            model.CourseTitle = info.CourseTitle;
+            return View(model);
+        }
+
+        var ok = await _adminService.SetGradeAsync(model.EnrollmentId, model.Grade);
+        if (!ok) return NotFound();
+
+        TempData["Message"] = "Grade saved.";
+        return RedirectToAction(nameof(Index));
     }
 }

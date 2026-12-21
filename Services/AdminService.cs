@@ -27,7 +27,8 @@ public class AdminService : IAdminService
                 CourseTitle = c.Title,
                 TeacherName = c.Teacher != null ? c.Teacher.FullName : "No Teacher yet",
                 StudentName = e != null ? e.Student.FullName : "No Student yet",
-                Grade = e.Grade ?? 5
+                Grade = e.Grade ?? 5,
+                Enrollemtid = e.EnrollmentId
             })
             .ToListAsync();
             
@@ -146,5 +147,28 @@ public class AdminService : IAdminService
 
         await _db.SaveChangesAsync();   
         return null;
+    }
+
+    public async Task<GradeFormViewModel?> GetGradeFormAsync(int enrollmentId)
+    {
+        return await _db.Enrollments
+            .Where(e => e.EnrollmentId == enrollmentId)
+            .Select(e => new GradeFormViewModel
+            {
+                EnrollmentId = e.EnrollmentId,
+                StudentName = e.Student.FullName,
+                CourseTitle = e.Course.Title,
+                Grade = e.Grade
+            })
+            .FirstOrDefaultAsync();
+    }
+
+    public async Task<bool> SetGradeAsync(int enrollmentId, int? grade)
+    {
+        if (grade is < 5 or > 10) return false;
+        var updated = await _db.Enrollments
+               .Where(e => e.EnrollmentId == enrollmentId)
+               .ExecuteUpdateAsync(s => s.SetProperty(e => e.Grade, grade));
+        return updated > 0;
     }
 }

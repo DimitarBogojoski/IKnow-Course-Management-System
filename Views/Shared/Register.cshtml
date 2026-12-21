@@ -33,6 +33,13 @@
 </form>
 @if (User.IsInRole("Admin"))
 {
+    <div>
+        <label asp-for="Role">Role</label>
+        <select asp-for="Role">
+            <option value="Student">Student</option>
+            <option value="Teacher">Teacher</option>
+        </select>
+    </div>
     <a asp-action="Index" asp-controller="Admin">Cancel</a>
 }
 else

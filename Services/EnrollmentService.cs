@@ -82,4 +82,11 @@ public class EnrollmentService : IEnrollmentService
 
         await _db.SaveChangesAsync();
     }
+
+    public async Task<double?> StudentAverageGradeAsync(int studentId)
+    {
+        return await _db.Enrollments
+            .Where(e => e.StudentId == studentId && e.Grade != null)
+            .AverageAsync(e => (double?)e.Grade);
+    }
 }

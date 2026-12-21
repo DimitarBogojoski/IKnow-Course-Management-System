@@ -8,12 +8,12 @@
 <form asp-action="SInfo" asp-controller="Student" method="get">
     <button type="submit">My Information</button>
 </form>
-<h2>Welcome @Model.student.FullName!</h2>
+<h2>Welcome @Model.student.FullName</h2>
 
 <h2>About Student</h2>
 <table>
     <thead>
-        <tr><th>FullName</th><th>DateOfBirth</th><th>Address</th><th>IndexNumber</th><th>Email</th></tr>
+        <tr><th>FullName</th><th>DateOfBirth</th><th>Address</th><th>IndexNumber</th><th>Email</th><th>Avergae</th></tr>
     </thead>
     <tbody>
         <tr>
@@ -22,6 +22,7 @@
             <td>@Model.student.Address</td>
             <td>@Model.student.IndexNumber</td>
             <td>@Model.student.User.Email</td>
+            <td>@Model.AvergaeGrade</td>
             <td>
                 <a asp-action="EditStudentInfoForm" class="btn btn-primary">
                     Edit My Information

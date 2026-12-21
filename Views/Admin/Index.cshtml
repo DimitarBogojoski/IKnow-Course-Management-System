@@ -94,7 +94,12 @@ else
                     <td>@e.CourseTitle</td>
                     <td>@e.TeacherName</td>
                     <td>@e.StudentName</td>
-                    <td>@e.Grade</td>
+                    <td>
+                        @e.Grade.ToString()
+                        <a asp-action="GradeForm"
+                           asp-controller="Admin"
+                           asp-route-enrollmentId="@e.Enrollemtid">Grade</a>
+                    </td>
                 </tr>
             }
         </tbody>

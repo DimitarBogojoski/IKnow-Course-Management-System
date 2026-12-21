@@ -12,6 +12,43 @@ public class TeacherService : ITeacherService
         _db = db;
     }
 
+    public async Task<CourseStatsDto?> GetCourseStatsAsync(int teacherId, int courseId)
+    {
+        var course = await _db.Courses
+            .Where(c => c.CourseId == courseId && c.TeacherId == teacherId)
+            .Select(c => new { c.CourseId, c.Title, StudentCount = c.Enrollments.Count })
+            .FirstOrDefaultAsync();
+        if (course == null) return null;
+
+        var grades = await _db.Enrollments
+            .Where(e => e.CourseId == courseId && e.Grade != null)
+            .Select(e => e.Grade!.Value)
+            .OrderBy(g => g)
+            .ToListAsync();
+
+        var stats = new CourseStatsDto
+        {
+            CourseId = course.CourseId,
+            Title = course.Title,
+            StudentCount = course.StudentCount,
+            GradedCount = grades.Count
+        };
+
+        if(grades.Count==0) return null;
+        //Median
+        var n = grades.Count;
+        stats.Median = n % 2 == 1 ? grades[n/2] : (grades[n/2-1] + grades[n/2]) / 2.0;
+        //Mode
+        var groups = grades.GroupBy(g => g).Select(g => new { Grades = g.Key, Count = g.Count() }).ToList();
+        var top=groups.Max(g=>g.Count);
+        stats.Modes = groups.Where(g => g.Count == top).Select(g => g.Grades).OrderBy(g => g).ToList();
+
+        stats.Average = grades.Average();
+        stats.Distribution= groups.OrderBy(g=>g.Grades).ToDictionary(g=>g.Grades, g => g.Count);
+
+        return stats;
+    }
+
     public async Task<GradeFormViewModel?> GetGradeFormAsync(int teacherId, int enrollmentId)
     {
         return await _db.Enrollments
@@ -80,8 +117,8 @@ public class TeacherService : ITeacherService
         if (grade is < 5 or > 10) return false;
 
         var updated = await _db.Enrollments
-            .Where(e => e.EnrollmentId == enrollmentId      // ← picks the one student
-                     && e.Course.TeacherId == teacherId)    // ← only checks ownership
+            .Where(e => e.EnrollmentId == enrollmentId      
+                     && e.Course.TeacherId == teacherId)    
             .ExecuteUpdateAsync(s => s.SetProperty(e => e.Grade, grade));
 
         return updated > 0;

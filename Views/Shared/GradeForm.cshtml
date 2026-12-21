@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Set grade";
+    var conrollarName = User.IsInRole("Admin") ? "Admin" : "Teacher";
 }
 
 <h2>Set grade</h2>
@@ -9,7 +10,7 @@
 <p><strong>Student:</strong> @Model.StudentName</p>
 <p><strong>Course:</strong> @Model.CourseTitle</p>
 
-<form asp-action="GradeForm" asp-controller="Teacher" method="post">
+<form asp-action="GradeForm" asp-controller="@conrollarName" method="post">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
     <input type="hidden" asp-for="EnrollmentId" />
@@ -21,5 +22,5 @@
     </div>
 
     <button type="submit">Save</button>
-    <a asp-action="Index" asp-controller="Teacher">Cancel</a>
+    <a asp-action="Index" asp-controller="@conrollarName">Cancel</a>
 </form>

@@ -9,4 +9,5 @@ public interface ITeacherService
     Task<bool> TakeCourseAsync(int teacherId, int courseId);
     Task<bool> SetGradeAsync(int teacherId, int enrollmentId, int? grade);
     Task<GradeFormViewModel?> GetGradeFormAsync(int teacherId, int enrollmentId);
+    Task<CourseStatsDto?> GetCourseStatsAsync(int teacherId, int courseId);
 }

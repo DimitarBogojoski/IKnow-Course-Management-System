@@ -43,7 +43,9 @@ else
     <ul>
         @foreach (var c in Model.MyCourses)
         {
-            <li>@c.Title (@c.StudentCount students)</li>
+            <li>@c.Title (@c.StudentCount students) 
+                <a asp-action="CourseStats" asp-controller="Teacher" asp-route-id="@c.CourseId">Statistics</a>
+            </li>
         }
     </ul>
 }

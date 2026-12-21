@@ -29,6 +29,7 @@ public class StudentController : Controller
         {
             student = await _studentService.GetStudentByIdAsync(CurrentStudentId) ?? throw new InvalidOperationException("Student not found"),
             MyEnrollments = await _enrollmentService.ListAllStudentEnrollmentsAsync(CurrentStudentId),
+            AvergaeGrade = await _enrollmentService.StudentAverageGradeAsync(CurrentStudentId)
         };
         return View(model);
     }

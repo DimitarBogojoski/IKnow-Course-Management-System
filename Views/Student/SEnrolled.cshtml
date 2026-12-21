@@ -119,7 +119,7 @@
         moveSelected(enrolledList, availableList);
     });
 
-    // Only selected options are submitted, so select all of "My courses" before Save
+
     document.getElementById('saveForm').addEventListener('submit', function () {
         Array.prototype.forEach.call(enrolledList.options, function (item) {
             item.selected = true;
